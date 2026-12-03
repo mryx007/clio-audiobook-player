@@ -1,7 +1,9 @@
 package de.clio.core.scanner
 
 import de.clio.core.data.BookId
+import de.clio.core.data.folders.AudiobookCollection
 import de.clio.core.data.folders.FolderType
+import de.clio.core.data.folders.findNestedAudiobooks
 import de.clio.core.data.isAudioFile
 import de.clio.core.data.repo.BookContentRepo
 import de.clio.core.documentfile.CachedDocumentFile
@@ -23,7 +25,8 @@ internal class MediaScanner(
   private val deviceHasPermissionBug: DeviceHasStoragePermissionBug,
 ) {
 
-  suspend fun scan(folders: Map<FolderType, List<CachedDocumentFile>>) {
+  suspend fun scan(folders: Map<FolderType, List<CachedDocumentFile>>): List<AudiobookCollection>? {
+    val nestedImports = folders[FolderType.Nested].orEmpty().map { it.findNestedAudiobooks() }
     val files = folders.flatMap { (folderType, files) ->
       when (folderType) {
         FolderType.SingleFile, FolderType.SingleFolder -> {
@@ -45,18 +48,19 @@ internal class MediaScanner(
             }
           }
         }
+        FolderType.Nested -> nestedImports.flatMap { library -> library.books.map { it.file } }
       }
-    }
-
-    contentRepo.setAllInactiveExcept(files.map { BookId(it.uri) })
+    }.distinctBy { it.uri }
 
     val probeFile = folders.values.flatten().findProbeFile()
     if (probeFile != null) {
       if (deviceHasPermissionBug.checkForBugAndSet(probeFile)) {
         Logger.w("Device has permission bug, aborting scan! Probed $probeFile")
-        return
+        return null
       }
     }
+
+    contentRepo.setAllInactiveExcept(files.map { BookId(it.uri) })
 
     val concurrency = (Runtime.getRuntime().availableProcessors() * 2).coerceIn(4, 16)
     val semaphore = Semaphore(concurrency)
@@ -71,6 +75,7 @@ internal class MediaScanner(
         }
         .awaitAll()
     }
+    return nestedImports.mapNotNull { it.collection }
   }
 
   private fun List<CachedDocumentFile>.findProbeFile(): CachedDocumentFile? {

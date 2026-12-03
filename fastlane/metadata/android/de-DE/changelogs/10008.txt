@@ -1,0 +1,2 @@
+• Audiosprünge beim automatischen Kapitelwechsel innerhalb einer MP3 behoben.
+• Import für verschachtelte Ordner und eine Ordneransicht für Hörbuchsammlungen hinzugefügt.

@@ -32,6 +32,7 @@ internal fun ColumnScope.BookOverviewSearchBar(
   gridColumnCount: Int = 2,
   onGridColumnCountChange: (Int) -> Unit = {},
   horizontalPadding: Dp = 16.dp,
+  onBrowseFolders: (() -> Unit)? = null,
 ) {
   SearchBar(
     inputField = {
@@ -69,6 +70,7 @@ internal fun ColumnScope.BookOverviewSearchBar(
               onGridColumnCountChange = onGridColumnCountChange,
               onBookFolderClick = onBookFolderClick,
               onSettingsClick = onSettingsClick,
+              onBrowseFolders = onBrowseFolders,
             )
           }
         },

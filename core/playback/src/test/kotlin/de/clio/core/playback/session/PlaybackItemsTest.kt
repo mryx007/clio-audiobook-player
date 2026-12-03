@@ -20,7 +20,7 @@ class PlaybackItemsTest {
     )
     val book = book(listOf(chapter))
 
-    val playbackItem = book.playbackItemForPosition(
+    val playbackItem = book.playbackItems().itemForPosition(
       chapterId = chapter.id,
       positionInChapterMs = 15_000,
     )
@@ -39,7 +39,7 @@ class PlaybackItemsTest {
     )
     val book = book(listOf(chapter))
 
-    val playbackItem = book.playbackItemForPosition(
+    val playbackItem = book.playbackItems().itemForPosition(
       chapterId = chapter.id,
       positionInChapterMs = chapter.duration,
     )
@@ -62,7 +62,7 @@ class PlaybackItemsTest {
     )
     val book = book(listOf(firstChapter, secondChapter))
 
-    val playbackItem = book.playbackItemForPosition(
+    val playbackItem = book.playbackItems().itemForPosition(
       chapterId = secondChapter.id,
       positionInChapterMs = 8_000,
     )
@@ -70,6 +70,22 @@ class PlaybackItemsTest {
     assertEquals(expected = 3, actual = playbackItem?.index)
     assertEquals(expected = secondChapter.id, actual = playbackItem?.mediaId?.realChapterId)
     assertEquals(expected = 1_000, actual = playbackItem?.positionInMediaItem(8_000))
+  }
+
+  @Test
+  fun `keeps a continuous file in one queue item and preserves its absolute position`() {
+    val mp3 = chapter(20_000, MarkData(0, "One"), MarkData(5_000, "Two"))
+    val other = chapter(20_000, MarkData(0, "Three"), MarkData(7_000, "Four"))
+    val items = book(listOf(mp3, other)).playbackItems(setOf(mp3.id))
+
+    assertEquals(listOf(mp3.id, other.id, other.id), items.map { it.chapter.id })
+    val mp3Item = items.itemForPosition(mp3.id, 8_000)
+    assertEquals(0, mp3Item?.index)
+    assertEquals(8_000, mp3Item?.positionInMediaItem(8_000))
+    assertEquals(8_000, mp3Item?.mediaId?.positionInChapter(8_000))
+    val otherItem = items.itemForPosition(other.id, 8_000)
+    assertEquals(2, otherItem?.index)
+    assertEquals(1_000, otherItem?.positionInMediaItem(8_000))
   }
 
   private fun chapter(

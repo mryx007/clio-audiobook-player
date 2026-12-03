@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.clio.core.data.BookId
 import de.clio.core.data.ChapterId
+import de.clio.core.data.folders.AudiobookCollection
 import de.clio.core.data.folders.FolderType
 import de.clio.core.data.repo.BookContentRepo
 import de.clio.core.data.repo.BookContentRepoImpl
@@ -25,6 +26,7 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 @RunWith(AndroidJUnit4::class)
 class MediaScannerTest {
@@ -208,6 +210,39 @@ class MediaScannerTest {
     assertEquals(expected = 4, actual = scannedBooks.size)
   }
 
+  @Test
+  fun scanNestedCollectionsKeepsBooksAtDifferentDepthsSeparate() = test {
+    val library = folder("library")
+    val standalone = audioFile(library, "Standalone.mp3")
+    val other = File(library, "Others/Another Book")
+    val otherTrack = audioFile(other, "1.mp3")
+    val series = File(library, "Language/Genre/Franchise/Author/Series")
+    val first = File(series, "First Book")
+    val firstTracks = listOf(audioFile(first, "1.mp3"), audioFile(first, "2.mp3"))
+    val second = File(series, "Second Book")
+    val secondTrack = audioFile(second, "1.mp3")
+    val directSeriesBook = audioFile(series, "Bonus Book.mp3")
+    val cover = File(series, "Folder.JPG").apply { createNewFile() }
+    File(library, "Empty").mkdirs()
+
+    val root = assertNotNull(scan(FolderType.Nested, library)).single()
+
+    assertBookContents(
+      BookContentView(standalone, listOf(standalone)),
+      BookContentView(other, listOf(otherTrack)),
+      BookContentView(first, firstTracks),
+      BookContentView(second, listOf(secondTrack)),
+      BookContentView(directSeriesBook, listOf(directSeriesBook)),
+    )
+    assertEquals(listOf(BookId(standalone.toUri())), root.books)
+    assertEquals(setOf("Language", "Others"), root.collections.map { it.name }.toSet())
+    val seriesCollection = root.collections.single { it.name == "Language" }
+      .collections.single().collections.single().collections.single().collections.single()
+    assertEquals("Series", seriesCollection.name)
+    assertEquals(cover.toUri(), seriesCollection.cover)
+    assertEquals(setOf(first, second, directSeriesBook).map { BookId(it.toUri()) }.toSet(), seriesCollection.books.toSet())
+  }
+
   private fun test(test: suspend TestEnvironment.() -> Unit) {
     runTest {
       TestEnvironment().use { test(it) }
@@ -243,12 +278,11 @@ class MediaScannerTest {
 
     private val root: File = Files.createTempDirectory(this::class.java.canonicalName!!).toFile()
 
+    @IgnorableReturnValue
     suspend fun scan(
       type: FolderType = FolderType.Root,
       vararg roots: File,
-    ) {
-      scanner.scan(mapOf(type to roots.map(::FileBasedDocumentFile)))
-    }
+    ): List<AudiobookCollection>? = scanner.scan(mapOf(type to roots.map(::FileBasedDocumentFile)))
 
     @IgnorableReturnValue
     fun audioFile(

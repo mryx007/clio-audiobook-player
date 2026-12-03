@@ -18,6 +18,7 @@ import de.clio.core.logging.api.LogWriter
 import de.clio.core.logging.api.Logger
 import de.clio.core.playback.MemoryDataStore
 import de.clio.core.playback.audio.EqualizerAudioProcessor
+import de.clio.core.playback.playstate.PositionUpdater
 import de.clio.core.playback.session.MediaItemProvider
 import de.clio.core.playback.session.realChapterId
 import de.clio.core.playback.session.search.book
@@ -27,6 +28,7 @@ import de.clio.core.sleeptimer.SleepTimerMode
 import de.clio.core.sleeptimer.SleepTimerState
 import io.mockk.Runs
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -43,6 +45,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @RunWith(AndroidJUnit4::class)
@@ -85,7 +88,7 @@ class ClioPlayerTest {
                 .setMediaItem(mediaItem)
                 .build(),
             ),
-          )
+          ).apply { setCanUpdateMediaItems(true) }
         }
       },
     )
@@ -96,6 +99,7 @@ class ClioPlayerTest {
   private val bookId = BookId(Uuid.random().toString())
   private lateinit var currentBook: Book
   private val sleepTimer = FakeSleepTimer()
+  private val positionUpdater = mockk<PositionUpdater>(relaxed = true)
   private val player = ClioPlayer(
     player = internalPlayer,
     repo = mockk {
@@ -110,6 +114,7 @@ class ClioPlayerTest {
     autoRewindAmountStore = autoRewindAmountStore,
     scope = scope,
     mediaItemProvider = mediaItemProvider,
+    positionUpdater = positionUpdater,
     volumeGain = mockk(relaxed = true),
     equalizerAudioProcessor = EqualizerAudioProcessor(),
     sleepTimer = sleepTimer,
@@ -304,6 +309,89 @@ class ClioPlayerTest {
     awaitReady()
 
     player.shouldHavePosition(1, 3_000)
+  }
+
+  @Test
+  fun `embedded MP3 chapter advances without seeking or switching media items`() = scope.runTest {
+    setMediaItems(
+      listOf(
+        chapter(
+          ChapterMark(startMs = 0, endMs = 999, name = "First"),
+          ChapterMark(startMs = 1_000, endMs = 5_000, name = "Second"),
+          extension = "mp3",
+        ),
+      ),
+    )
+    player.prepare()
+    awaitReady()
+    assertEquals(1, player.mediaItemCount)
+    assertEquals(MediaItem.ClippingConfiguration.UNSET, internalPlayer.currentMediaItem?.clippingConfiguration)
+    assertEquals("First", player.mediaMetadata.title)
+    val discontinuities = mutableListOf<Int>()
+    internalPlayer.addListener(object : Player.Listener {
+      override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int,
+      ) {
+        discontinuities += reason
+      }
+    })
+
+    TestPlayerRunHelper.playUntilPosition(internalPlayer, 0, 2_000)
+    runCurrent()
+
+    assertEquals("Second", player.mediaMetadata.title)
+    assertTrue(discontinuities.isEmpty())
+    coVerify(exactly = 1) { positionUpdater.flushPositionNow() }
+  }
+
+  @Test
+  fun `MP3 chapter navigation and rewind use embedded positions`() = scope.runTest {
+    val mp3 = chapter(
+      ChapterMark(startMs = 0, endMs = 11_999, name = "First"),
+      ChapterMark(startMs = 12_000, endMs = 20_000, name = "Second"),
+      extension = "MP3",
+    )
+    val other = chapter(ChapterMark(startMs = 0, endMs = 5_000, name = null))
+    setMediaItems(listOf(mp3, other), positionInChapter = 15_000)
+    player.prepare()
+    awaitReady()
+    player.shouldHavePosition(0, 15_000)
+    assertEquals("Second", player.mediaMetadata.title)
+
+    player.pauseWithRewind(5_000)
+    player.shouldHavePosition(0, 12_000)
+    player.forceSeekToPrevious()
+    player.shouldHavePosition(0, 0)
+    player.forceSeekToNext()
+    player.shouldHavePosition(0, 12_000)
+    player.forceSeekToNext()
+    player.shouldHavePosition(1, 0)
+    player.forceSeekToPrevious()
+    player.shouldHavePosition(0, 12_000)
+  }
+
+  @Test
+  fun `end of chapter sleep timer pauses inside the same MP3 item`() = scope.runTest {
+    setMediaItems(
+      listOf(
+        chapter(
+          ChapterMark(startMs = 0, endMs = 999, name = "First"),
+          ChapterMark(startMs = 1_000, endMs = 5_000, name = "Second"),
+          extension = "mp3",
+        ),
+      ),
+    )
+    player.prepare()
+    awaitReady()
+    sleepTimer.enable(SleepTimerMode.EndOfChapter)
+
+    TestPlayerRunHelper.play(internalPlayer).untilPlayWhenReadyIs(false)
+
+    assertEquals(0, player.currentMediaItemIndex)
+    assertEquals("Second", player.mediaMetadata.title)
+    assertEquals(SleepTimerState.Disabled, sleepTimer.state.value)
   }
 
   @Test
@@ -502,9 +590,13 @@ class ClioPlayerTest {
     player.shouldHavePosition(1, 0)
   }
 
-  private fun chapter(vararg marks: ChapterMark): Chapter {
+  private fun chapter(
+    vararg marks: ChapterMark,
+    extension: String? = null,
+  ): Chapter {
+    val id = Uuid.random().toString()
     return Chapter(
-      id = ChapterId(Uuid.random().toString()),
+      id = ChapterId(if (extension == null) id else "file:///$id.$extension"),
       name = "chapter",
       duration = marks.maxOf { it.endMs },
       fileLastModified = Instant.EPOCH,

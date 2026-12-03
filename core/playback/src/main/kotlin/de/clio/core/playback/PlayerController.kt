@@ -17,7 +17,7 @@ import de.clio.core.playback.session.CustomCommand
 import de.clio.core.playback.session.MediaItemProvider
 import de.clio.core.playback.session.PlaybackService
 import de.clio.core.playback.session.bookId
-import de.clio.core.playback.session.playbackItemForPosition
+import de.clio.core.playback.session.itemForPosition
 import de.clio.core.playback.session.positionInMediaItem
 import de.clio.core.playback.session.sendCustomCommand
 import de.clio.core.playback.session.toMediaIdOrNull
@@ -83,7 +83,7 @@ class PlayerController(
   ) = executeAfterPrepare { controller ->
     val bookId = currentBookStoreId.data.first() ?: return@executeAfterPrepare
     val book = bookRepository.get(bookId) ?: return@executeAfterPrepare
-    val playbackItem = book.playbackItemForPosition(
+    val playbackItem = mediaItemProvider.playerItems(book).itemForPosition(
       chapterId = id,
       positionInChapterMs = time,
     )
@@ -157,39 +157,7 @@ class PlayerController(
   }
 
   fun pauseWithRewind(rewind: Duration) = executeAfterPrepare { controller ->
-    controller.pause()
-    controller.seekBackBy(
-      rewind = rewind,
-      crossMediaItems = false,
-    )
-  }
-
-  private fun MediaController.seekBackBy(
-    rewind: Duration,
-    crossMediaItems: Boolean,
-  ) {
-    var currentPosition = currentPosition.takeUnless { it == C.TIME_UNSET }
-      ?.milliseconds
-      ?: return
-    var remaining = rewind
-    var mediaItemIndex = currentMediaItemIndex.takeUnless { it == C.INDEX_UNSET } ?: return
-
-    while (remaining > currentPosition) {
-      if (!crossMediaItems) {
-        seekTo(mediaItemIndex, 0)
-        return
-      }
-      remaining -= currentPosition
-      val previousMediaItemIndex = mediaItemIndex - 1
-      if (previousMediaItemIndex < 0) {
-        seekTo(0)
-        return
-      }
-      currentPosition = getMediaItemAt(previousMediaItemIndex).mediaMetadata.durationMs?.milliseconds ?: return
-      mediaItemIndex = previousMediaItemIndex
-    }
-
-    seekTo(mediaItemIndex, (currentPosition - remaining).inWholeMilliseconds)
+    controller.sendCustomCommand(CustomCommand.PauseWithRewind(rewind.inWholeMilliseconds))
   }
 
   fun setSpeed(speed: Float) = executeAfterPrepare { controller ->

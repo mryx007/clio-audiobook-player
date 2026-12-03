@@ -7,8 +7,13 @@ import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import app.cash.turbine.test
 import de.clio.core.common.DispatcherProvider
+import de.clio.core.data.folders.AudiobookFolders
+import de.clio.core.data.folders.FolderType
 import de.clio.core.documentfile.FileBasedDocumentFactory
+import de.clio.navigation.Destination
+import de.clio.navigation.Navigator
 import de.clio.navigation.Origin
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -16,6 +21,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class SelectFolderTypeViewModelTest {
@@ -78,6 +84,45 @@ class SelectFolderTypeViewModelTest {
         FolderMode.SingleBook,
         SelectFolderTypeViewState.Book("audiobooks", 3),
       )
+    }
+  }
+
+  @Test
+  fun `nested preview uses the same book boundaries as the registered import mode`() = runTest {
+    val root = temporaryFolder.newFolder("Library")
+    temporaryFolder.newFolder("Library", "Genre", "Author", "Series", "Deep Book")
+    temporaryFolder.newFolder("Library", "Short Book")
+    temporaryFolder.newFile("Library/Genre/Author/Series/Deep Book/1.mp3")
+    temporaryFolder.newFile("Library/Genre/Author/Series/Deep Book/2.mp3")
+    temporaryFolder.newFile("Library/Short Book/1.mp3")
+    val folders = mockk<AudiobookFolders>(relaxed = true)
+    val navigator = mockk<Navigator>(relaxed = true)
+    val viewModel = SelectFolderTypeViewModel(
+      dispatcherProvider = DispatcherProvider(coroutineContext, coroutineContext, coroutineContext),
+      audiobookFolders = folders,
+      navigator = navigator,
+      documentFileFactory = FileBasedDocumentFactory,
+      uri = root.toUri(),
+      documentFile = DocumentFile.fromFile(root),
+      origin = Origin.Default,
+    )
+    viewModel.setFolderMode(FolderMode.Nested)
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) { viewModel.viewState() }.test {
+      assertTrue(awaitItem().loading)
+      val preview = awaitItem()
+      assertTrue(preview.addButtonVisible)
+      assertEquals(
+        listOf(SelectFolderTypeViewState.Book("Deep Book", 2), SelectFolderTypeViewState.Book("Short Book", 1)),
+        preview.books.sortedBy { it.name },
+      )
+      cancelAndIgnoreRemainingEvents()
+    }
+
+    viewModel.add()
+    coVerifyOrder {
+      folders.add(root.toUri(), FolderType.Nested)
+      navigator.setRoot(Destination.BookOverview)
     }
   }
 }

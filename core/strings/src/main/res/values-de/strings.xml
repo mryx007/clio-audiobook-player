@@ -263,4 +263,7 @@
     <string name="onboarding.battery_optimization.action.skip">Später</string>
     <string name="onboarding.online_cover.title">Online-Coversuche erlauben</string>
     <string name="onboarding.online_cover.subtitle">Fehlende Buch-Cover über OpenLibrary aus dem Internet laden. Erfordert eine Internetverbindung.</string>
+    <string name="folder.mode.nested.title">Verschachtelte Ordner</string>
+    <string name="library.folders.browse">Nach Ordnern stöbern</string>
+    <string name="common.action.back">Zurück</string>
 </resources>
