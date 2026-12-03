@@ -17,6 +17,9 @@ internal sealed interface CustomCommand {
   data object ForceSeekToPrevious : CustomCommand
 
   @Serializable
+  data class PauseWithRewind(val rewindMs: Long) : CustomCommand
+
+  @Serializable
   data class SetSkipSilence(val skipSilence: Boolean) : CustomCommand
 
   @Serializable

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @ContributesBinding(AppScope::class)
 public class AudiobookFoldersImpl
@@ -29,6 +31,8 @@ internal constructor(
   private val singleFileAudiobookFoldersStore: DataStore<Set<@JvmSuppressWildcards Uri>>,
   @AuthorAudiobookFoldersStore
   private val authorAudiobookFoldersStore: DataStore<Set<@JvmSuppressWildcards Uri>>,
+  @NestedAudiobookFoldersStore
+  private val nestedAudiobookFoldersStore: DataStore<Set<@JvmSuppressWildcards Uri>>,
   private val context: Context,
   private val cachedDocumentFileFactory: CachedDocumentFileFactory,
   private val analytics: Analytics,
@@ -36,6 +40,7 @@ internal constructor(
 ) : AudiobookFolders {
 
   private val scope = MainScope()
+  private val folderUpdates = Mutex()
 
   public override fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>> {
     val flows = FolderType.entries
@@ -55,7 +60,13 @@ internal constructor(
           folderType to documentFiles
         }
       }
-    return combine(flows) { it.toMap() }
+    return combine(flows) { entries ->
+      val folders = entries.toMap()
+      val nestedUris = folders.getValue(FolderType.Nested).mapTo(mutableSetOf()) { it.uri }
+      folders.mapValues { (type, sources) ->
+        if (type == FolderType.Nested) sources else sources.filterNot { it.uri in nestedUris }
+      }
+    }
   }
 
   private fun Uri.toDocumentFile(folderType: FolderType): CachedDocumentFile {
@@ -64,6 +75,7 @@ internal constructor(
       FolderType.SingleFolder,
       FolderType.Root,
       FolderType.Author,
+      FolderType.Nested,
       -> {
         DocumentsContract.buildDocumentUriUsingTree(
           this,
@@ -74,7 +86,7 @@ internal constructor(
     return cachedDocumentFileFactory.create(uri)
   }
 
-  public override fun add(
+  public override suspend fun add(
     uri: Uri,
     type: FolderType,
   ) {
@@ -87,9 +99,11 @@ internal constructor(
     } catch (_: SecurityException) {
       Logger.w("Could not release uri permission for $uri")
     }
-    scope.launch {
-      dataStore(type).updateData {
-        it + uri
+    folderUpdates.withLock {
+      dataStore(type).updateData { it + uri }
+      val replacedModes = if (type == FolderType.Nested) FolderType.entries - type else listOf(FolderType.Nested)
+      for (mode in replacedModes) {
+        dataStore(mode).updateData { it - uri }
       }
     }
   }
@@ -120,6 +134,7 @@ internal constructor(
       FolderType.SingleFolder -> singleFolderAudiobookFoldersStore
       FolderType.Root -> rootAudioBookFoldersStore
       FolderType.Author -> authorAudiobookFoldersStore
+      FolderType.Nested -> nestedAudiobookFoldersStore
     }
   }
 

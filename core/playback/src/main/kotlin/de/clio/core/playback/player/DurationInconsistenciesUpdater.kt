@@ -4,6 +4,7 @@ import androidx.media3.common.Player
 import de.clio.core.data.repo.ChapterRepo
 import de.clio.core.logging.api.Logger
 import de.clio.core.playback.session.MediaId
+import de.clio.core.playback.session.embeddedChapter
 import de.clio.core.playback.session.toMediaIdOrNull
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.MainScope
@@ -23,8 +24,9 @@ class DurationInconsistenciesUpdater(private val chapterRepo: ChapterRepo) : Pla
 
   override fun onPlaybackStateChanged(playbackState: Int) {
     if (playbackState != Player.STATE_READY) return
-    val mediaId = player.currentMediaItem?.mediaId?.toMediaIdOrNull()
-      ?: return
+    val mediaItem = player.currentMediaItem ?: return
+    if (mediaItem.embeddedChapter != null) return
+    val mediaId = mediaItem.mediaId.toMediaIdOrNull()
     if (mediaId is MediaId.Chapter) {
       val playerDuration = player.duration
       scope.launch {

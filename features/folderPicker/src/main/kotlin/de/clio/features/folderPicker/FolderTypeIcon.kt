@@ -21,6 +21,7 @@ private fun FolderType.icon(): ImageVector = when (this) {
   FolderType.SingleFolder -> ClioIcons.Folder
   FolderType.Root -> ClioIcons.LibraryBooks
   FolderType.Author -> ClioIcons.Person
+  FolderType.Nested -> ClioIcons.Folder
 }
 
 @Composable
@@ -31,6 +32,7 @@ private fun FolderType.contentDescription(): String {
     -> StringsR.string.folder_mode_single_title
     FolderType.Root -> StringsR.string.folder_mode_root_title
     FolderType.Author -> StringsR.string.folder_mode_author_title
+    FolderType.Nested -> StringsR.string.folder_mode_nested_title
   }
   return stringResource(res)
 }

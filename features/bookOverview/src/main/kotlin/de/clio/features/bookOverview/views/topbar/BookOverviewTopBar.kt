@@ -29,6 +29,7 @@ internal fun BookOverviewTopBar(
   onQueryChange: (String) -> Unit,
   modifier: Modifier = Modifier,
   onGridColumnCountChange: (Int) -> Unit = {},
+  onBrowseFolders: (() -> Unit)? = null,
 ) {
   Column(
     modifier = modifier
@@ -46,6 +47,7 @@ internal fun BookOverviewTopBar(
       showGridColumnsIcon = viewState.layoutMode == BookOverviewLayoutMode.Grid,
       gridColumnCount = viewState.gridColumnCount,
       onGridColumnCountChange = onGridColumnCountChange,
+      onBrowseFolders = onBrowseFolders,
       horizontalPadding = 8.dp,
     )
     var showLoading by remember { mutableStateOf(false) }

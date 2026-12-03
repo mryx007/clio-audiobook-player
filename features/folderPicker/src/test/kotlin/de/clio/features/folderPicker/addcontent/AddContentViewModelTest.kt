@@ -8,8 +8,10 @@ import de.clio.features.folderPicker.folderPicker.FileTypeSelection
 import de.clio.navigation.Destination
 import de.clio.navigation.Navigator
 import de.clio.navigation.Origin
+import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -20,7 +22,7 @@ class AddContentViewModelTest {
   private val navigator = mockk<Navigator>(relaxed = true)
 
   @Test
-  fun `add folder navigates to SelectFolderType on onboarding`() {
+  fun `add folder navigates to SelectFolderType on onboarding`() = runTest {
     val viewModel = AddContentViewModel(audiobookFolders, navigator, Origin.Onboarding)
     val uri = mockk<Uri>()
     viewModel.add(uri, FileTypeSelection.Folder)
@@ -29,7 +31,7 @@ class AddContentViewModelTest {
   }
 
   @Test
-  fun `add folder navigates to SelectFolderType on default origin`() {
+  fun `add folder navigates to SelectFolderType on default origin`() = runTest {
     val viewModel = AddContentViewModel(audiobookFolders, navigator, Origin.Default)
     val uri = mockk<Uri>()
     viewModel.add(uri, FileTypeSelection.Folder)
@@ -38,12 +40,12 @@ class AddContentViewModelTest {
   }
 
   @Test
-  fun `add file uses FolderType SingleFile`() {
+  fun `add file uses FolderType SingleFile`() = runTest {
     val viewModel = AddContentViewModel(audiobookFolders, navigator, Origin.Onboarding)
     val uri = mockk<Uri>()
     viewModel.add(uri, FileTypeSelection.File)
 
-    verify { audiobookFolders.add(uri, FolderType.SingleFile) }
+    coVerify { audiobookFolders.add(uri, FolderType.SingleFile) }
     verify { navigator.goTo(Destination.OnboardingBatteryOptimization) }
   }
 }

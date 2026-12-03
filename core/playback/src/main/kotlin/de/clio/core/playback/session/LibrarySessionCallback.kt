@@ -208,6 +208,9 @@ class LibrarySessionCallback(
       CustomCommand.ForceSeekToPrevious -> {
         player.forceSeekToPrevious()
       }
+      is CustomCommand.PauseWithRewind -> {
+        player.pauseWithRewind(command.rewindMs)
+      }
       is CustomCommand.SetSkipSilence -> {
         player.setSkipSilenceEnabled(command.skipSilence)
       }

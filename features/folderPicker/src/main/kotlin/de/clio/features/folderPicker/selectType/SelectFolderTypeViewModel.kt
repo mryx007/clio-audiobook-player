@@ -13,6 +13,7 @@ import de.clio.core.common.DispatcherProvider
 import de.clio.core.data.audioFileCount
 import de.clio.core.data.folders.AudiobookFolders
 import de.clio.core.data.folders.FolderType
+import de.clio.core.data.folders.findNestedAudiobooks
 import de.clio.core.data.isAudioFile
 import de.clio.core.documentfile.CachedDocumentFile
 import de.clio.core.documentfile.CachedDocumentFileFactory
@@ -40,6 +41,7 @@ class SelectFolderTypeViewModel(
 ) {
 
   private var selectedFolderMode: MutableState<FolderMode?> = mutableStateOf(null)
+  private var saving by mutableStateOf(false)
 
   private fun CachedDocumentFile.defaultFolderMode(): FolderMode {
     return when {
@@ -65,23 +67,24 @@ class SelectFolderTypeViewModel(
     navigator.goBack()
   }
 
-  internal fun add() {
-    audiobookFolders.add(
-      uri = uri,
-      type = when (selectedFolderMode.value) {
+  internal suspend fun add() {
+    if (saving) return
+    saving = true
+    try {
+      val type = when (selectedFolderMode.value) {
         FolderMode.Audiobooks -> FolderType.Root
         FolderMode.SingleBook -> FolderType.SingleFolder
         FolderMode.Authors -> FolderType.Author
+        FolderMode.Nested -> FolderType.Nested
         null -> error("Add should not be clickable at this point")
-      },
-    )
-    when (origin) {
-      Origin.Default -> {
-        navigator.setRoot(Destination.BookOverview)
       }
-      Origin.Onboarding -> {
-        navigator.goTo(Destination.OnboardingBatteryOptimization)
+      audiobookFolders.add(uri, type)
+      when (origin) {
+        Origin.Default -> navigator.setRoot(Destination.BookOverview)
+        Origin.Onboarding -> navigator.goTo(Destination.OnboardingBatteryOptimization)
       }
+    } finally {
+      saving = false
     }
   }
 
@@ -99,8 +102,8 @@ class SelectFolderTypeViewModel(
     var loading by remember { mutableStateOf(true) }
     LaunchedEffect(selectedFolderMode) {
       loading = true
-      withContext(dispatcherProvider.io) {
-        books = when (selectedFolderMode) {
+      books = withContext(dispatcherProvider.io) {
+        when (selectedFolderMode) {
           FolderMode.Audiobooks -> {
             documentFile.children.map { child ->
               SelectFolderTypeViewState.Book(
@@ -137,16 +140,21 @@ class SelectFolderTypeViewModel(
               }
             }
           }
+          FolderMode.Nested -> {
+            documentFile.findNestedAudiobooks().books.map { book ->
+              SelectFolderTypeViewState.Book(book.file.nameWithoutExtension(), book.trackCount)
+            }
+          }
         }
-        loading = false
       }
+      loading = false
     }
     return SelectFolderTypeViewState(
       books = books,
       selectedFolderMode = selectedFolderMode,
       loading = loading,
       noBooksDetected = !loading && books.isEmpty(),
-      addButtonVisible = books.isNotEmpty(),
+      addButtonVisible = !saving && !loading && books.isNotEmpty(),
     )
   }
 

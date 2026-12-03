@@ -240,6 +240,7 @@ public class ListeningStatisticRepositoryImpl(
       try {
         val foldersMap = audiobookFolders.all().first()
         val primaryFolder = foldersMap[FolderType.Root]?.firstOrNull()
+          ?: foldersMap[FolderType.Nested]?.firstOrNull()
           ?: foldersMap[FolderType.SingleFolder]?.firstOrNull()
           ?: foldersMap[FolderType.Author]?.firstOrNull()
         if (primaryFolder != null) {
@@ -257,6 +258,7 @@ public class ListeningStatisticRepositoryImpl(
     try {
       val foldersMap = audiobookFolders.all().first()
       val primaryFolder = foldersMap[FolderType.Root]?.firstOrNull()
+        ?: foldersMap[FolderType.Nested]?.firstOrNull()
         ?: foldersMap[FolderType.SingleFolder]?.firstOrNull()
         ?: foldersMap[FolderType.Author]?.firstOrNull()
         ?: return

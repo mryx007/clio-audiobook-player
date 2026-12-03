@@ -40,6 +40,13 @@ public interface AudiobookFoldersGraph {
   private fun authorAudiobookFolders(factory: ClioDataStoreFactory): DataStore<Set<Uri>> {
     return factory.createUriSet("AuthorAudiobookFolders")
   }
+
+  @Provides
+  @SingleIn(AppScope::class)
+  @NestedAudiobookFoldersStore
+  private fun nestedAudiobookFolders(factory: ClioDataStoreFactory): DataStore<Set<Uri>> {
+    return factory.createUriSet("NestedAudiobookFolders")
+  }
 }
 
 private fun ClioDataStoreFactory.createUriSet(name: String): DataStore<Set<Uri>> = create(

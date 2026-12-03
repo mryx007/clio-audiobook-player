@@ -76,6 +76,11 @@ sealed interface Destination {
   }
 
   @Serializable
+  data class LibraryFolders(val path: List<String> = emptyList()) : Compose {
+    override val trackingName: String get() = "LibraryFolders"
+  }
+
+  @Serializable
   data object FolderPicker : Compose {
     override val trackingName: String get() = "FolderPicker"
   }

@@ -12,6 +12,7 @@ import de.clio.core.data.BookComparator
 import de.clio.core.data.BookContent
 import de.clio.core.data.BookId
 import de.clio.core.data.Chapter
+import de.clio.core.data.ChapterId
 import de.clio.core.data.durationMs
 import de.clio.core.data.repo.BookContentRepo
 import de.clio.core.data.repo.BookRepository
@@ -19,7 +20,9 @@ import de.clio.core.data.repo.ChapterRepo
 import de.clio.core.data.store.CurrentBookStore
 import de.clio.core.data.toUri
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.io.File
 import de.clio.core.strings.R as StringsR
 
@@ -102,12 +105,31 @@ class MediaItemProvider(
 
   suspend fun chapters(bookId: BookId): List<MediaItem>? {
     val book = bookRepository.get(bookId) ?: return null
-    return playbackItems(book)
+    return book.playbackItems().map { mediaItem(it, book.content) }
   }
 
-  internal fun playbackItems(book: Book): List<MediaItem> {
-    return book.playbackItems().map { playbackItem ->
-      mediaItem(playbackItem, book.content)
+  internal suspend fun playerItems(book: Book): List<PlaybackItem> {
+    val continuousChapters = mutableSetOf<ChapterId>()
+    for (chapter in book.chapters) {
+      if (chapter.chapterMarks.size > 1 && chapter.id.toUri().isMp3()) {
+        continuousChapters += chapter.id
+      }
+    }
+    return book.playbackItems(continuousChapters)
+  }
+
+  private suspend fun Uri.isMp3(): Boolean {
+    if (lastPathSegment?.endsWith(".mp3", ignoreCase = true) == true) return true
+    if (scheme != "content") return false
+    return withContext(Dispatchers.IO) {
+      try {
+        when (application.contentResolver.getType(this@isMp3)) {
+          "audio/mpeg", "audio/mp3", "audio/x-mp3" -> true
+          else -> false
+        }
+      } catch (_: SecurityException) {
+        false
+      }
     }
   }
 
@@ -154,26 +176,34 @@ class MediaItemProvider(
     mediaType = MediaType.AudioBookChapter,
   )
 
-  private fun mediaItem(
+  internal fun mediaItem(
     playbackItem: PlaybackItem,
     content: BookContent,
-  ) = MediaItem(
-    title = playbackItem.mark.name
-      ?: playbackItem.chapter.name
-      ?: playbackItem.chapter.id.value,
-    mediaId = playbackItem.mediaId,
-    browsable = false,
-    isPlayable = true,
-    sourceUri = playbackItem.chapter.id.toUri(),
-    imageUri = content.cover?.toProvidedUri(),
-    artist = content.author,
-    durationMs = playbackItem.mark.durationMs,
-    clippingConfiguration = ClippingConfiguration.Builder()
-      .setStartPositionMs(playbackItem.mark.startMs)
-      .setEndPositionMs(playbackItem.mark.endMs)
-      .build(),
-    mediaType = MediaType.AudioBookChapter,
-  )
+  ): MediaItem {
+    val chapter = playbackItem.chapter
+    val mark = playbackItem.mark
+    val clipping = if (playbackItem.continuous) {
+      ClippingConfiguration.UNSET
+    } else {
+      ClippingConfiguration.Builder()
+        .setStartPositionMs(mark.startMs)
+        .setEndPositionMs(mark.endMs)
+        .build()
+    }
+    val item = MediaItem(
+      title = chapter.playbackTitle(mark),
+      mediaId = playbackItem.mediaId,
+      browsable = false,
+      isPlayable = true,
+      sourceUri = chapter.id.toUri(),
+      imageUri = content.cover?.toProvidedUri(),
+      artist = content.author,
+      durationMs = if (playbackItem.continuous) chapter.duration else mark.durationMs,
+      clippingConfiguration = clipping,
+      mediaType = MediaType.AudioBookChapter,
+    )
+    return if (playbackItem.continuous) item.buildUpon().setTag(chapter).build() else item
+  }
 
   private fun File.toProvidedUri(): Uri = imageFileProvider.uri(this)
 }

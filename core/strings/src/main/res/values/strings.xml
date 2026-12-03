@@ -473,4 +473,7 @@
     <string name="settings.player_controls.chapter_bar_summary">Show chapter title and progress in player</string>
     <string name="settings.player_controls.category.buttons">Visible buttons</string>
     <string name="settings.player_controls.category.seeking">Skip duration</string>
+    <string name="folder.mode.nested.title">Nested folders</string>
+    <string name="library.folders.browse">Browse by folder</string>
+    <string name="common.action.back">Back</string>
 </resources>

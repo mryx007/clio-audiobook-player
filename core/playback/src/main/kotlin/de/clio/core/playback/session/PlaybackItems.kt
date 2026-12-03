@@ -1,5 +1,6 @@
 ﻿package de.clio.core.playback.session
 
+import androidx.media3.common.MediaItem
 import de.clio.core.data.Book
 import de.clio.core.data.BookId
 import de.clio.core.data.Chapter
@@ -14,39 +15,42 @@ internal data class PlaybackItem(
   val chapter: Chapter,
   val markIndex: Int,
   val mark: ChapterMark,
+  val continuous: Boolean = false,
 ) {
-  val mediaId: MediaId.ChapterMark
-    get() = MediaId.ChapterMark(
-      bookId = bookId,
-      chapterId = chapter.id,
-      markIndex = markIndex,
-      startMs = mark.startMs,
-      endMs = mark.endMs,
-    )
+  val mediaId: MediaId
+    get() = if (continuous) {
+      MediaId.Chapter(bookId, chapter.id)
+    } else {
+      MediaId.ChapterMark(bookId, chapter.id, markIndex, mark.startMs, mark.endMs)
+    }
 }
 
-internal fun Book.playbackItems(): List<PlaybackItem> {
+internal fun Book.playbackItems(continuousChapters: Set<ChapterId> = emptySet()): List<PlaybackItem> {
   var index = 0
   return chapters.flatMap { chapter ->
-    chapter.chapterMarks.mapIndexed { markIndex, mark ->
+    val continuous = chapter.id in continuousChapters
+    val marks = if (continuous) chapter.chapterMarks.take(1) else chapter.chapterMarks
+    marks.mapIndexed { markIndex, mark ->
       PlaybackItem(
         index = index++,
         bookId = id,
         chapter = chapter,
         markIndex = markIndex,
         mark = mark,
+        continuous = continuous,
       )
     }
   }
 }
 
-internal fun Book.playbackItemForPosition(
+internal fun List<PlaybackItem>.itemForPosition(
   chapterId: ChapterId,
   positionInChapterMs: Long,
 ): PlaybackItem? {
-  val chapter = chapters.firstOrNull { it.id == chapterId } ?: return null
-  val mark = chapter.markForPosition(positionInChapterMs)
-  return playbackItems().firstOrNull {
+  val firstItem = firstOrNull { it.chapter.id == chapterId } ?: return null
+  if (firstItem.continuous) return firstItem
+  val mark = firstItem.chapter.markForPosition(positionInChapterMs)
+  return firstOrNull {
     it.chapter.id == chapterId && it.mark == mark
   }
 }
@@ -83,5 +87,11 @@ internal fun MediaId.positionInChapter(positionInCurrentMediaItemMs: Long): Long
 }
 
 internal fun PlaybackItem.positionInMediaItem(positionInChapterMs: Long): Long {
+  if (continuous) return positionInChapterMs.coerceIn(0L, (chapter.duration - 1).coerceAtLeast(0L))
   return (positionInChapterMs - mark.startMs).coerceIn(0L, mark.durationMs)
 }
+
+internal val MediaItem.embeddedChapter: Chapter?
+  get() = localConfiguration?.tag as? Chapter
+
+internal fun Chapter.playbackTitle(mark: ChapterMark): String = mark.name ?: name ?: id.value

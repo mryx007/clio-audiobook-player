@@ -1,0 +1,2 @@
+• Fixed audio skips at automatic chapter transitions within a single MP3.
+• Added a nested-folder import mode and a folder view for audiobook collections.

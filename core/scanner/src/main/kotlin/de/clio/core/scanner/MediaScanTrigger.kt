@@ -1,5 +1,6 @@
 package de.clio.core.scanner
 
+import de.clio.core.data.folders.AudiobookCollection
 import de.clio.core.data.folders.AudiobookFolders
 import de.clio.core.data.folders.FolderType
 import de.clio.core.data.repo.BookRepository
@@ -17,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.measureTime
@@ -34,6 +36,9 @@ internal constructor(
 
   public val scannerActive: Flow<Boolean>
     field = MutableStateFlow(false)
+
+  public val collections: StateFlow<List<AudiobookCollection>>
+    field = MutableStateFlow<List<AudiobookCollection>>(emptyList())
 
   private val scope = CoroutineScope(
     SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, throwable -> Logger.e(throwable, "Scan failed") },
@@ -59,7 +64,7 @@ internal constructor(
                 documentFileFactory.create(it.documentFile.uri)
               }
             }
-          scanner.scan(folders)
+          scanner.scan(folders)?.let { collections.value = it }
         }.also {
           Logger.i("scan took $it")
         }

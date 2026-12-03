@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -110,6 +111,8 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
   val bottomSheetViewModel = bookGraph.bottomSheetViewModel
   val deleteBookViewModel = bookGraph.deleteBookViewModel
   val fileCoverViewModel = bookGraph.fileCoverViewModel
+  val libraryFoldersGraph = rootGraphAs<LibraryFoldersGraph>()
+  val collections by libraryFoldersGraph.libraryFoldersScanner.collections.collectAsState()
 
   LaunchedEffect(Unit) {
     bookOverviewViewModel.attach()
@@ -191,6 +194,11 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
       bottomSheetViewModel.onItemClick(item)
     },
     onBookFolderClick = bookOverviewViewModel::onBookFolderClick,
+    onBrowseFolders = if (collections.isNotEmpty() && !viewState.inSelectionMode) {
+      { libraryFoldersGraph.libraryFoldersNavigator.goTo(Destination.LibraryFolders()) }
+    } else {
+      null
+    },
     onFolderPickerMovedDialogDismiss = bookOverviewViewModel::onFolderPickerMovedDialogDismiss,
     onSearchQueryChange = bookOverviewViewModel::onSearchQueryChange,
     onPermissionBugCardClick = bookOverviewViewModel::onPermissionBugCardClick,
@@ -245,6 +253,7 @@ internal fun BookOverview(
   onGridColumnCountChange: (Int) -> Unit = {},
   onSortOrderChange: (BookSortOrder) -> Unit = {},
   onCategorySelect: (de.clio.features.bookOverview.overview.BookOverviewCategory?) -> Unit = {},
+  onBrowseFolders: (() -> Unit)? = null,
 ) {
   val density = LocalDensity.current
   val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -356,6 +365,7 @@ internal fun BookOverview(
           onSettingsClick = onSettingsClick,
           onQueryChange = onSearchQueryChange,
           onGridColumnCountChange = onGridColumnCountChange,
+          onBrowseFolders = onBrowseFolders,
         )
       }
 

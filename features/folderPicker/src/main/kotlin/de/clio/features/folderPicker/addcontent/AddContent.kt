@@ -1,6 +1,7 @@
 ﻿package de.clio.features.folderPicker.addcontent
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavEntry
@@ -13,6 +14,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
+import kotlinx.coroutines.launch
 
 @ContributesTo(AppScope::class)
 interface AddContentGraph {
@@ -33,6 +35,7 @@ interface AddContentProvider {
 
 @Composable
 fun AddContent(origin: Origin) {
+  val scope = rememberCoroutineScope()
   val viewModel = retain(origin.name) {
     rootGraphAs<AddContentGraph>().viewModelFactory.create(origin)
   }
@@ -42,7 +45,7 @@ fun AddContent(origin: Origin) {
     },
     origin = origin,
     onAdd = { folderType, uri ->
-      viewModel.add(uri, folderType)
+      scope.launch { viewModel.add(uri, folderType) }
     },
   )
 }

@@ -19,7 +19,7 @@ class AddContentViewModel(
   private val origin: Origin,
 ) {
 
-  internal fun add(
+  internal suspend fun add(
     uri: Uri,
     type: FileTypeSelection,
   ) {
