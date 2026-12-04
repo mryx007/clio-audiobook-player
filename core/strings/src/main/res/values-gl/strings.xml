@@ -263,4 +263,7 @@
     <string name="settings.library.hide_active_book_in_overview.summary">Oculta na lista inferior o libro que se está escoitando cando está fixado arriba</string>
     <string name="settings.library.remember_selected_category.title">Lembrar a categoría seleccionada</string>
     <string name="settings.library.remember_selected_category.summary">Comezar coa última categoría de estado seleccionada no lugar de todos os libros</string>
+    <string name="folder.mode.nested.title">Cartafoles agrupados</string>
+    <string name="library.folders.browse">Ver por cartafol</string>
+    <string name="common.action.back">Volver</string>
 </resources>
