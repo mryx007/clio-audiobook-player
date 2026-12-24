@@ -19,7 +19,7 @@ import de.clio.core.data.store.FastForwardTimeStore
 import de.clio.core.data.store.RewindTimeStore
 import de.clio.core.data.store.SeekTimeStore
 import de.clio.core.logging.api.Logger
-import de.clio.core.playback.audio.EqualizerAudioProcessor
+import de.clio.core.playback.audio.AudioEffectsProcessor
 import de.clio.core.playback.di.PlaybackScope
 import de.clio.core.playback.misc.Decibel
 import de.clio.core.playback.misc.VolumeGain
@@ -63,7 +63,7 @@ class ClioPlayer(
   private val positionUpdater: PositionUpdater,
   private val scope: CoroutineScope,
   private val volumeGain: VolumeGain,
-  private val equalizerAudioProcessor: EqualizerAudioProcessor,
+  private val audioEffectsProcessor: AudioEffectsProcessor,
   private val sleepTimer: SleepTimer,
   private val analytics: Analytics,
 ) : ForwardingPlayer(player) {
@@ -419,7 +419,7 @@ class ClioPlayer(
             player.setPlaybackSpeed(book.content.playbackSpeed)
             setSkipSilenceEnabled(book.content.skipSilence)
             volumeGain.gain = Decibel(book.content.gain)
-            equalizerAudioProcessor.setSetting(book.content.equalizerSetting)
+            audioEffectsProcessor.setEqualizer(book.content.equalizerSetting)
             val playbackItems = mediaItemProvider.playerItems(book)
             val currentPlaybackItem = playbackItems.itemForPosition(
               chapterId = book.content.currentChapter,
@@ -464,11 +464,7 @@ class ClioPlayer(
 
   fun setEqualizer(bands: List<Int>) {
     val setting = EqualizerSetting(bands)
-    val wasFlat = equalizerAudioProcessor.getSetting().isFlat
-    equalizerAudioProcessor.setSetting(setting)
-    if (wasFlat != setting.isFlat && player.playbackState != Player.STATE_IDLE) {
-      player.seekTo(player.currentPosition)
-    }
+    audioEffectsProcessor.setEqualizer(setting)
     scope.launch {
       updateBook { it.copy(equalizer = setting.serialize()) }
     }

@@ -31,8 +31,8 @@ android {
 
   defaultConfig {
     applicationId = "de.clio.audiobook"
-    versionName = providers.gradleProperty("de.clio.versionName").orNull ?: "1.0.8"
-    versionCode = providers.gradleProperty("de.clio.versionCode").orNull?.toInt() ?: 10008
+    versionName = providers.gradleProperty("de.clio.versionName").orNull ?: "1.0.9"
+    versionCode = providers.gradleProperty("de.clio.versionCode").orNull?.toInt() ?: 10009
 
     testInstrumentationRunner = "de.clio.app.ClioJUnitRunner"
   }

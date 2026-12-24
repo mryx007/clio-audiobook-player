@@ -17,7 +17,7 @@ import de.clio.core.data.MarkData
 import de.clio.core.logging.api.LogWriter
 import de.clio.core.logging.api.Logger
 import de.clio.core.playback.MemoryDataStore
-import de.clio.core.playback.audio.EqualizerAudioProcessor
+import de.clio.core.playback.audio.AudioEffectsProcessor
 import de.clio.core.playback.playstate.PositionUpdater
 import de.clio.core.playback.session.MediaItemProvider
 import de.clio.core.playback.session.realChapterId
@@ -116,7 +116,7 @@ class ClioPlayerTest {
     mediaItemProvider = mediaItemProvider,
     positionUpdater = positionUpdater,
     volumeGain = mockk(relaxed = true),
-    equalizerAudioProcessor = EqualizerAudioProcessor(),
+    audioEffectsProcessor = AudioEffectsProcessor(),
     sleepTimer = sleepTimer,
     analytics = mockk(relaxed = true),
   )
