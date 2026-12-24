@@ -49,7 +49,7 @@
     <string name="folder.mode.author.title">Modalidade autore-libru: sas suta-cartellas sunt autores, sas suta-suta-cartellas sunt libros.</string>
     <string name="folder.mode.root.title">Modalidade libru de livellu superiore: sas suta-cartellas sunt libros</string>
     <string name="folder.mode.single.title">Modalidade libru sìngulu: una cartella currispondet a unu libru.</string>
-    <string name="folder.type.book_example.empty">Clio no at agatadu perunu libru. Bi sunt documentos àudio?</string>
+    <string name="folder.type.book_example.empty">Clio no at agatadu perunu libru. B\'at documentos àudio?</string>
     <string name="folder.type.book_example.header">Gasi Clio diat agatare custos libros</string>
     <plurals name="folder.type.file_count">
         <item quantity="one">%d documentu àudio</item>
@@ -59,13 +59,13 @@
     <string name="library.category.completed.title">Acabbadu</string>
     <string name="library.category.current.title">In cursu</string>
     <string name="library.category.not_started.title">Galu no incumintzadu</string>
-    <string name="library.empty.add_first_book">Agiunghimus sa cartella de audiolibros tua in manera chi potzas incumintzare a ascurtare!</string>
+    <string name="library.empty.add_first_book">Agiungamus sa cartella de audiolibros tua in manera chi potzas incumintzare a ascurtare!</string>
     <string name="library.folders.title">Cartellas de sos audiolibros</string>
     <string name="library.folders.moved.dialog.title">Cartellas de audiolibros tramudadas</string>
     <string name="library.folders.moved.dialog.message">Como podes manigiare sas cartellas de audiolibros in sas Preferèntzias.</string>
     <string name="library.search.hint">Ite ses chirchende?</string>
     <string name="library.storage_permission_bug.action">Dae su permissu</string>
-    <string name="library.storage_permission_bug.message">Pro unos cantos dispositivos, un\'aplicatzione de sistema non tenet s\'autorizatzione netzessària pro atzèdere a sa memòria esterna. Bisòngiat a tènnere custu atzessu pro chi Clio potzat lèghere sos audiolibros tuos.</string>
+    <string name="library.storage_permission_bug.message">Pro unos cantos dispositivos, un\'aplicatzione de sistema non tenet su permissu netzessàriu pro atzèdere a sa memòria esterna. Bisòngiat a tènnere custu atzessu pro chi Clio potzat lèghere sos audiolibros tuos.</string>
     <string name="library.storage_permission_bug.title">Permissu netzessàriu</string>
     <string name="media_session.library.recent">Reghentes</string>
     <string name="media_session.library.root">Totu sos audiolibros</string>
@@ -80,15 +80,15 @@
     <string name="onboarding.completion.title">Totu prontu!</string>
     <string name="onboarding.explanation.subtitle">Cun Clio, podes agiùnghere libros comente documentos individuales o los organizare in cartellas. Issèbera tue!</string>
     <string name="onboarding.explanation.title">Sa biblioteca tua, a manera tua</string>
-    <string name="onboarding.welcome.subtitle">Su leghidore de butzaca personale tuo pro sos audiolibros. Ajò, preparamus totu.</string>
+    <string name="onboarding.welcome.subtitle">Su leghidore de butzaca personale tuo pro sos audiolibros. Ajò, ammaniamus totu.</string>
     <string name="onboarding.welcome.title">Bene bènnidu a Clio!</string>
-    <string name="playback.action.fast_forward">In antis lestru</string>
+    <string name="playback.action.fast_forward">A in antis lestru</string>
     <string name="playback.action.pause">Pàusa</string>
     <string name="playback.action.play">Reprodue</string>
     <string name="playback.action.play_pause">Reprodue / Pàusa</string>
     <string name="playback.action.rewind">Torra in segus</string>
     <string name="playback.battery_optimization.action">Atualiza</string>
-    <string name="playback.battery_optimization.rationale">Pro neghe de sas limitatziones de alimentatzione tuas, bi diant pòdere èssere interrutziones in sa riprodutzione.</string>
+    <string name="playback.battery_optimization.rationale">Pro neghe de sas limitatziones de alimentatzione tuas, bi diat pòdere àere interrutziones in sa riprodutzione.</string>
     <string name="playback.chapter.current.content_description">Capìtulu atuale</string>
     <string name="playback.chapter.next">Rasta imbeniente</string>
     <string name="playback.chapter.previous">Rasta anteposta</string>
@@ -113,12 +113,12 @@
     <string name="settings.appearance.theme.title">Tema</string>
     <string name="settings.auto_sleep_timer.end.label">Ora de fine</string>
     <string name="settings.auto_sleep_timer.start.label">Ora de cumintzu</string>
-    <string name="settings.auto_sleep_timer.summary">Allughe unu temporizadore de suspensione cando sa riprodutzione incumintzat intre sas %1$s e sas %2$s</string>
+    <string name="settings.auto_sleep_timer.summary">Allughe in automàticu unu temporizadore de suspensione cando sa riprodutzione incumintzat intre sas %1$s e sas %2$s</string>
     <string name="settings.auto_sleep_timer.title">Temporizadore de suspensione automàticu</string>
     <string name="settings.library.folders.summary">Manìgia sas cartellas in ue Clio chircat audiolibros</string>
     <string name="settings.library.use_grid.title">Imprea su disponimentu a grìllia</string>
     <string name="settings.playback.auto_rewind.title">Torra in segus in automàticu</string>
-    <string name="settings.playback.seek_time.title">Tempus de brincare</string>
+    <string name="settings.playback.seek_time.title">Durada de su brincu</string>
     <string name="settings.support.faq.title">Preguntas fitianas</string>
     <string name="settings.support.get_support.title">Pedi agiudu</string>
     <string name="settings.support.help_translating.title">Agiuda a bortare Clio</string>
@@ -187,7 +187,7 @@
     <string name="settings.playback.back_button_behavior.book_overview">Bae a sa panoràmica de su libru</string>
     <string name="settings.playback.back_button_behavior.minimize_app">Mìnima s\'aplicatzione</string>
     <string name="settings.playback.end_of_book_behavior.title">Cando s\'audiolibru acabbat</string>
-    <string name="settings.playback.end_of_book_behavior.do_nothing">Non faghere nudda</string>
+    <string name="settings.playback.end_of_book_behavior.do_nothing">Non fatzas nudda</string>
     <string name="settings.playback.end_of_book_behavior.book_overview">Aberi sa panoràmica de su libru</string>
     <string name="settings.playback.end_of_book_behavior.continue_queue">Sighi in s\'elencu</string>
     <string name="queue_title">Elencu</string>
@@ -262,5 +262,6 @@
     <string name="settings.player_controls.speed_summary">Règula sa lestresa de riprodutzione</string>
     <string name="settings.player_controls.chapter_bar">Istanga de sos capìtulos</string>
     <string name="settings.player_controls.chapter_bar_summary">Mustra su tìtulu e su progressu de su capìtulu in su leghidore</string>
-    <string name="settings.player_controls.category.seeking">Tempus de brincare</string>
+    <string name="settings.player_controls.category.seeking">Durada de su brincu</string>
+    <string name="library.folders.browse">Esplora pro cartella</string>
 </resources>
