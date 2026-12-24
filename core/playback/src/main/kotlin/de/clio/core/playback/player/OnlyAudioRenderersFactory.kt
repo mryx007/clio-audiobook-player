@@ -11,15 +11,13 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.metadata.MetadataOutput
 import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.exoplayer.video.VideoRendererEventListener
-import de.clio.core.playback.audio.EqualizerAudioProcessor
-import de.clio.core.playback.audio.GainAudioProcessor
+import de.clio.core.playback.audio.AudioEffectsProcessor
 import dev.zacsweers.metro.Inject
 
 @Inject
 class OnlyAudioRenderersFactory(
   context: Context,
-  private val equalizerAudioProcessor: EqualizerAudioProcessor,
-  private val gainAudioProcessor: GainAudioProcessor,
+  private val audioEffectsProcessor: AudioEffectsProcessor,
 ) : DefaultRenderersFactory(context) {
 
   override fun buildAudioSink(
@@ -29,7 +27,7 @@ class OnlyAudioRenderersFactory(
   ): AudioSink {
     return DefaultAudioSink.Builder(context)
       .setEnableFloatOutput(enableFloatOutput)
-      .setAudioProcessors(arrayOf(equalizerAudioProcessor, gainAudioProcessor))
+      .setAudioProcessors(arrayOf(audioEffectsProcessor))
       .build()
   }
 

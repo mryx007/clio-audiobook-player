@@ -1,0 +1,3 @@
+• The equalizer and volume boost now apply immediately and are clearly audible.
+• No more distortion at high boost levels.
+• Equalizer presets that sound clearly different.

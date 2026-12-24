@@ -1,0 +1,3 @@
+• Equalizer und Lautstärkeverstärkung wirken jetzt sofort und deutlich hörbar.
+• Keine Verzerrungen mehr bei hoher Verstärkung.
+• Deutlich unterschiedliche Equalizer-Presets.
