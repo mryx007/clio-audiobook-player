@@ -144,4 +144,16 @@
     <string name="sleep_timer.dialog.title">Bons sonhos! 🌙</string>
     <string name="sleep_timer.end_of_chapter">Fim do capítulo</string>
     <string name="book.badge.new">NOVO</string>
+    <string name="selection.title_all">Todos selecionados</string>
+    <string name="selection.action.select_all">Selecionar tudo</string>
+    <string name="selection.action.deselect_all">Desselecionar tudo</string>
+    <string name="grid.columns.one">1 livro</string>
+    <string name="grid.columns.two">2 livros</string>
+    <string name="grid.columns.three">3 livros</string>
+    <string name="book.sort.by_last_played">Última reprodução</string>
+    <string name="book.sort.by_added_at">Recentemente adicionado</string>
+    <string name="book.sort.by_name_asc">Título (A-Z)</string>
+    <string name="book.sort.by_name_desc">Título (Z-A)</string>
+    <string name="book.sort.by_author">Autor (A–Z)</string>
+    <string name="book.sort.by_duration_asc">Duração mais curta</string>
 </resources>
